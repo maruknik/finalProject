@@ -7,8 +7,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import NetInfo from '@react-native-community/netinfo';
 import { uploadToCloudinary } from '../utils/uploadToCloudinary';
-import { insertViolation, fetchViolations } from '../services/db';
-import { createViolation } from '../services/api';
+import { insertViolation } from '../services/db';
+import { createViolation, fetchViolations as fetchApiViolations } from '../services/api';
 
 export default function NewViolationScreen() {
   const { t } = useTranslation();
@@ -16,7 +16,8 @@ export default function NewViolationScreen() {
   const currentTheme = themes[theme] || themes.white; 
   const styles = getStyles(currentTheme);
 
-  const [description, setDescription] = useState('');
+  const [title, setTitle] = useState('');
+  const [violationDescription, setViolationDescription] = useState('');
   const [imageUri, setImageUri] = useState(null);
   const [location, setLocation] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -28,11 +29,11 @@ export default function NewViolationScreen() {
 
   const loadViolations = async () => {
     try {
-      const allViolations = await fetchViolations();
-      console.log("Усі збережені правопорушення:", allViolations);
+      const allViolations = await fetchApiViolations();
+      console.log("Усі збережені правопорушення з бекенду:", allViolations);
       setViolations(allViolations);
     } catch (error) {
-      console.error("Помилка завантаження правопорушень:", error);
+      console.error("Помилка завантаження правопорушень з бекенду:", error);
     }
   };
 
@@ -49,12 +50,12 @@ export default function NewViolationScreen() {
   };
 
   const handleSaveViolation = async () => {
-    if (!description || !imageUri) {
-      Alert.alert('Error', 'Please provide a description and a photo.');
+    if (!title || !violationDescription || !imageUri) {
+      Alert.alert('Error', 'Please provide a title, description, and a photo.');
       return;
     }
 
-    // геолокація
+
     let { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
       setErrorMsg('Permission to access location was denied');
@@ -83,12 +84,13 @@ export default function NewViolationScreen() {
         console.log('✅ Фото успішно завантажене на Cloudinary');
       
         const serverData = {
-          title: description, 
-          description: '', 
+          title: title, 
+          description: violationDescription, 
           photoUrl: finalPhotoUrl,
           latitude: latitude, 
           longitude: longitude,
         };
+        
         console.log('📊 Дані для відправки на сервер:', serverData);
 
       
@@ -106,18 +108,19 @@ export default function NewViolationScreen() {
       console.log('📴 Немає інтернету — зберігаємо локально');
     }
 
-    // в SQLite
+
     try {
       await insertViolation(
-        description, 
-        '',
+        title, 
+        violationDescription,
         finalPhotoUrl,
         date,
         latitude,
         longitude
       );
       Alert.alert('✅ Успіх', synced ? 'Порушення синхронізовано!' : 'Порушення збережено локально!');
-      setDescription('');
+      setTitle('');
+      setViolationDescription('');
       setImageUri(null);
       loadViolations(); 
     } catch (err) {
@@ -130,8 +133,8 @@ export default function NewViolationScreen() {
     <View style={styles.violationItem}>
       <Text style={styles.violationDescription}>{item.title}</Text>
       {item.description && <Text style={styles.violationDescription}>{item.description}</Text>}
-      {item.photoUri && <Image source={{ uri: item.photoUri }} style={styles.violationImage} />}
-      <Text style={styles.violationDate}>Дата: {new Date(item.date).toLocaleString()}</Text>
+      {item.photoUrl && <Image source={{ uri: item.photoUrl }} style={styles.violationImage} />}
+      <Text style={styles.violationDate}>Дата: {new Date(item.createdAt).toLocaleString()}</Text>
       <Text style={styles.violationLocation}>Широта: {item.latitude}, Довгота: {item.longitude}</Text>
     </View>
   );
@@ -147,10 +150,17 @@ export default function NewViolationScreen() {
           <Text style={styles.text}>{t('new_violation')}</Text>
           <TextInput
             style={styles.input}
+            placeholder={t('title_placeholder')}
+            placeholderTextColor={currentTheme.text}
+            value={title}
+            onChangeText={setTitle}
+          />
+          <TextInput
+            style={styles.input}
             placeholder={t('description_placeholder')}
             placeholderTextColor={currentTheme.text}
-            value={description}
-            onChangeText={setDescription}
+            value={violationDescription}
+            onChangeText={setViolationDescription}
             multiline
           />
           <TouchableOpacity style={styles.button} onPress={handleTakePhoto}>
@@ -162,7 +172,7 @@ export default function NewViolationScreen() {
           <TouchableOpacity style={styles.button} onPress={handleSaveViolation}>
             <Text style={styles.buttonText}>{t('save_violation')}</Text>
           </TouchableOpacity>
-          <Text style={styles.listTitle}>Збережені правопорушення:</Text>
+          <Text style={styles.listTitle}>{t('saved_violations')}</Text>
         </View>
       }
     />

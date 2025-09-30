@@ -9,7 +9,8 @@
   "calendar": "Календар",
   "map": "Карта",
   "new_violation": "Нове порушення",
-  "description_placeholder": "Опишіть порушення...",
+  "title_placeholder": "Введіть назву порушення...",
+  "description_placeholder": "Введіть опис порушення...",
   "take_photo": "Зробити фото",
   "save_violation": "Зберегти порушення",
   "map_loading": "Завантаження карти...",
@@ -34,5 +35,6 @@
   "delete": "ВИДАЛИТИ",
   "confirm_delete_title": "Підтвердження",
   "confirm_delete_message": "Ви впевнені, що хочете видалити це порушення?",
-  "cancel": "Скасувати"
+  "cancel": "Скасувати",
+  "saved_violations": "Збережені правопорушення"
 }

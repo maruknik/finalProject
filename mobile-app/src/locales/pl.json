@@ -10,7 +10,8 @@
     "calendar": "Kalendarz",
     "map": "Mapa",
     "new_violation": "Nowe naruszenie",
-    "description_placeholder": "Opisz naruszenie...",
+    "title_placeholder": "Wprowadź tytuł naruszenia...",
+    "description_placeholder": "Wprowadź opis naruszenia...",
     "take_photo": "Zrób zdjęcie",
     "save_violation": "Zapisz naruszenie",
     "map_loading": "Ładowanie mapy...",
@@ -28,6 +29,7 @@
     "delete": "USUŃ",
     "confirm_delete_title": "Potwierdzenie",
     "confirm_delete_message": "Czy na pewno chcesz usunąć to naruszenie?",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "saved_violations": "Zapisane naruszenia"
   }
   

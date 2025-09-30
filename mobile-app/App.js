@@ -14,7 +14,7 @@ import AuthScreen from './src/screens/AuthScreen';
 import { ThemeProvider } from './src/context/ThemeContext';
 import { loadLanguage } from './src/i18n/i18n';
 import { initDb, fetchUnsyncedViolations, updateViolationSyncStatus } from './src/services/db';
-import { syncViolationsToServer } from './src/services/api';
+import { syncViolationsToServer, logoutUser } from './src/services/api';
 import { themes } from './src/theme/theme';
 
 const Stack = createNativeStackNavigator();
@@ -28,10 +28,10 @@ export default function App() {
       try {
         await loadLanguage();
         await initDb();
-        await syncOfflineViolations();
+        // await syncOfflineViolations(); // Прибрано звідси
 
-        const savedLogin = await AsyncStorage.getItem('isLoggedIn');
-        if (savedLogin === 'true') setIsLoggedIn(true);
+        const userToken = await AsyncStorage.getItem('userToken');
+        if (userToken) setIsLoggedIn(true);
 
         console.log('✅ App prepared successfully.');
       } catch (e) {
@@ -80,7 +80,7 @@ export default function App() {
     );
   }
 
-  console.log('App component is rendering ThemeProvider.');
+  // console.log('App component is rendering ThemeProvider.');
   return (
     <ThemeProvider>
       <NavigationContainer>
@@ -88,16 +88,16 @@ export default function App() {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {isLoggedIn ? (
             <Stack.Screen name="Drawer">
-              {() => <DrawerNavigation onLogout={() => {
-                AsyncStorage.removeItem('isLoggedIn');
+              {() => <DrawerNavigation onLogout={async () => {
+                await logoutUser(); 
                 setIsLoggedIn(false);
               }} />}
             </Stack.Screen>
           ) : (
             <Stack.Screen name="Auth">
               {() => <AuthScreen onLogin={async () => {
-                await AsyncStorage.setItem('isLoggedIn', 'true');
                 setIsLoggedIn(true);
+                await syncOfflineViolations(); // Додано сюди
               }} />}
             </Stack.Screen>
           )}

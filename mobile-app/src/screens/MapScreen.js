@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ThemeContext } from '../context/ThemeContext';
 import { themes } from '../theme/theme';
 import { fetchViolations } from '../services/api';
-import { Violation } from '../types/violation.d';
 
 
 export default function MapScreen() {
@@ -19,7 +18,7 @@ export default function MapScreen() {
   useEffect(() => {
     const loadViolations = async () => {
       try {
-        const fetchedViolations: Violation[] = await fetchViolations();
+        const fetchedViolations = await fetchViolations();
         setViolations(fetchedViolations);
         if (fetchedViolations.length > 0) {
           setInitialRegion({

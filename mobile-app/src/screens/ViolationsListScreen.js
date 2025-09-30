@@ -5,7 +5,6 @@ import { themes } from '../theme/theme';
 import { useTranslation } from 'react-i18next';
 import { useRoute } from '@react-navigation/native';
 import { fetchViolations, deleteViolation, fetchViolationsByDate } from '../services/api';
-import { Violation } from '../types/violation.d';
 
 export default function ViolationsListScreen() {
   const [violations, setViolations] = useState([]);
@@ -19,7 +18,7 @@ export default function ViolationsListScreen() {
   useEffect(() => {
     const loadViolations = async () => {
       try {
-        let data: Violation[];
+        let data = await fetchViolations();
         if (date) {
           data = await fetchViolationsByDate(date);
           console.log(`📦 Отримано порушення за ${date} з бекенду:`, data);
@@ -37,7 +36,7 @@ export default function ViolationsListScreen() {
     loadViolations();
   }, [date]); 
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id) => {
     Alert.alert(
       t('confirm_delete_title') || 'Підтвердження',
       t('confirm_delete_message') || 'Ви впевнені, що хочете видалити це порушення?',
@@ -61,7 +60,7 @@ export default function ViolationsListScreen() {
     );
   };
   
-  const renderItem = ({ item }: { item: Violation }) => (
+  const renderItem = ({ item }) => (
     <View style={styles.item}>
       <Image source={{ uri: item.photoUrl }} style={styles.image} />
       <View style={styles.textContainer}>

@@ -13,8 +13,8 @@ export default function AuthScreen({ onLogin }) {
 
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
-  //const [password, setPassword] = useState('');
-  //const [confirmPassword, setConfirmPassword] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const validateEmail = (email) => {
     const re = /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
@@ -22,7 +22,7 @@ export default function AuthScreen({ onLogin }) {
   };
 
   const handleAuth = async () => {
-    if (!email) {
+    if (!email || !password) {
       Alert.alert('Error', t('fill_all_fields'));
       return;
     }
@@ -32,24 +32,31 @@ export default function AuthScreen({ onLogin }) {
       return;
     }
 
+    if (!isLogin && password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match!');
+      return;
+    }
+
     if (isLogin) {
       
-      console.log('Login attempt:', { email });
+      // console.log('Login attempt:', { email, password }); 
       try {
-        await loginUser(email);
+        await loginUser(email, password);
         Alert.alert('Success', `Logged in as ${email}`);
         onLogin(); 
       } catch (error) {
+        // console.error('Login failed:', error); 
         Alert.alert('Error', 'Failed to log in.');
       }
     } else {
       
-      console.log('Register attempt:', { email });
+      // console.log('Register attempt:', { email, password }); 
       try {
-        await registerUser(email);
+        await registerUser(email, password);
         Alert.alert('Success', `Registered as ${email}. Please log in.`);
         setIsLogin(true); 
       } catch (error) {
+        // console.error('Registration failed:', error); 
         Alert.alert('Error', 'Failed to register.');
       }
     }
@@ -68,9 +75,25 @@ export default function AuthScreen({ onLogin }) {
         keyboardType="email-address"
         autoCapitalize="none"
       />
-      
-      
-      
+      <TextInput
+        style={styles.input}
+        placeholder={t('password')}
+        placeholderTextColor={currentTheme.text}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
+
+      {!isLogin && (
+        <TextInput
+          style={styles.input}
+          placeholder="Confirm Password"
+          placeholderTextColor={currentTheme.text}
+          value={confirmPassword}
+          onChangeText={setConfirmPassword}
+          secureTextEntry
+        />
+      )}
 
       <TouchableOpacity style={styles.button} onPress={handleAuth}>
         <Text style={styles.buttonText}>{isLogin ? t('login') : t('register')}</Text>

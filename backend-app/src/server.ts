@@ -2,6 +2,8 @@ import Koa from 'koa';
 import bodyParser from "koa-bodyparser";
 import userRoute from "./routes/user.route";
 import violationRoute from "./routes/violation.route";
+import authRoute from "./routes/auth";
+import { authMiddleware } from "./middleware/auth";
 import {connectToDatabase} from "./database";
 import {errorHandler} from "./middleware/error-hendler";
 
@@ -11,6 +13,12 @@ export async function bootstrap(){
     app.use(errorHandler);
     app.use(bodyParser());
 
+    // Маршрути, які не потребують автентифікації
+    app.use(authRoute.routes());
+    app.use(authRoute.allowedMethods());
+
+    // Маршрути, які потребують автентифікації
+    app.use(authMiddleware);
     app.use(userRoute.routes());
     app.use(userRoute.allowedMethods());
 

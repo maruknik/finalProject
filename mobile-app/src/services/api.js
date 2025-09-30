@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const API_BASE_URL = 'http://192.168.0.181:3000';
 
 const getAuthToken = async () => {
-  return null;
+  return await AsyncStorage.getItem('userToken');
 };
 
 const api = axios.create({
@@ -16,11 +16,10 @@ const api = axios.create({
 
 api.interceptors.request.use(
   async (config) => {
-    // Наразі токен не використовується, оскільки повна автентифікація відключена
-    // const token = await getAuthToken();
-    // if (token) {
-    //   config.headers.Authorization = `Bearer ${token}`;
-    // }
+    const token = await getAuthToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   },
   (error) => {
@@ -28,19 +27,9 @@ api.interceptors.request.use(
   }
 );
 
-export const findUserByEmail = async (email) => {
+export const registerUser = async (username, password) => {
   try {
-    const response = await api.get('/users');
-    return response.data.find(user => user.email === email);
-  } catch (error) {
-    console.error('API Error (findUserByEmail):', error);
-    throw error;
-  }
-};
-
-export const registerUser = async (email) => {
-  try {
-    const response = await api.post('/users', { name: email, email });
+    const response = await api.post('/auth/register', { username, password });
    
     return response.data;
   } catch (error) {
@@ -49,22 +38,32 @@ export const registerUser = async (email) => {
   }
 };
 
-export const loginUser = async (email) => {
+export const loginUser = async (username, password) => {
   try {
-    const user = await findUserByEmail(email);
-    if (user) {
-      // Імітація успішного входу
-      console.log(`User ${email} logged in successfully (simulated).`);
-      return { user };
+    const response = await api.post('/auth/login', { username, password });
+    const { token } = response.data;
+
+    if (token) {
+      await AsyncStorage.setItem('userToken', token);
     } else {
-      throw new Error('User not found');
+      console.warn('⚠️ Login successful, but no userToken received from server.');
     }
+    return response.data;
   } catch (error) {
     console.error('API Error (loginUser):', error);
     throw error;
   }
 };
 
+export const logoutUser = async () => {
+  try {
+    await AsyncStorage.removeItem('userToken');
+    console.log('✅ User logged out successfully.');
+  } catch (error) {
+    console.error('Error logging out:', error);
+    throw error;
+  }
+};
 
 export const fetchViolations = async () => {
   try {

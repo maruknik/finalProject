@@ -9,7 +9,8 @@
   "calendar": "Calendar",
   "map": "Map",
   "new_violation": "New Violation",
-  "description_placeholder": "Describe the violation...",
+  "title_placeholder": "Enter violation title...",
+  "description_placeholder": "Enter violation description...",
   "take_photo": "Take Photo",
   "save_violation": "Save Violation",
   "map_loading": "Loading map...",
@@ -34,5 +35,6 @@
   "delete": "DELETE",
   "confirm_delete_title": "Confirmation",
   "confirm_delete_message": "Are you sure you want to delete this violation?",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "saved_violations": "Saved Violations"
 }

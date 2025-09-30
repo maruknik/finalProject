@@ -12,12 +12,12 @@ import { Ionicons } from '@expo/vector-icons';
 const Drawer = createDrawerNavigator();
 
 const CustomDrawerContent = ({ navigation, onLogout }) => {
-  console.log('CustomDrawerContent is rendering.');
+  // console.log('CustomDrawerContent is rendering.'); // Закоментовано
   const { t, i18n } = useTranslation();
   const { theme, changeTheme } = useContext(ThemeContext);
-  console.log('CustomDrawerContent - theme from context:', theme);
+  // console.log('CustomDrawerContent - theme from context:', theme); // Закоментовано
   const currentTheme = themes[theme] || themes.white; 
-  console.log('CustomDrawerContent - currentTheme after fallback:', currentTheme);
+  // console.log('CustomDrawerContent - currentTheme after fallback:', currentTheme); // Закоментовано
   const styles = getStyles(currentTheme);
   const [selectedLanguage, setSelectedLanguage] = useState(i18n.language);
   const [selectedTheme, setSelectedTheme] = useState(theme); 
